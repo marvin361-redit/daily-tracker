@@ -50,3 +50,17 @@
   claves nuevas en Supabase; solo `streak-ignited-date` en localStorage
   (encendido animado una vez por día). Hitos 7, 30, 100 y 365. La racha
   de Analíticas usa la misma función (`computeStreak`).
+- **Metas** (rama `metas`) — en revisión, esperando OK. Sección nueva en
+  el menú (ícono bandera). Clave nueva `goals` vía `guardedSave`/`safeGet`
+  (cola de reintentos), cargada en `loadData()`, reseteada en
+  `handleSignOut()` y en `BACKUP_KEYS`. Cada meta: `{ id, title, scope:
+  day|week|month|year, start, end, done, doneAt, steps: [{ id, text, done
+  }], createdAt }`. Filtro segmentado Día / Semana / Mes / Año; resumen
+  "N de M metas de la semana" (metas cuyo rango toca el período actual).
+  Alta y edición en un modal con alcance segmentado que autocompleta las
+  fechas (editables; fin ≥ inicio). Tarjetas con casilla grande, rango,
+  tiempo restante (vencidas en rojo) y barra de progreso (pasos, o tiempo
+  transcurrido si no hay pasos). Completar todos los pasos cierra la meta y
+  desmarcar uno la reabre. Pendientes por fin más cercano; "Hechas (N)"
+  plegable, atenuadas y tachadas. Tick con animación (escala + trazo) y
+  Deshacer en el toast por 4 s. Código en `goals.js`.

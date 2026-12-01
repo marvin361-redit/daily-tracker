@@ -27,6 +27,7 @@ const BACKUP_KEYS = [
   { key: 'blocmarvin-tasks', label: 'Tareas por materia' },
   { key: 'schedule-blocks', label: 'Bloques del horario' },
   { key: 'schedule-done', label: 'Horario: días con checks' },
+  { key: 'goals', label: 'Metas' },
 ];
 
 let backupPending = null;
@@ -53,6 +54,7 @@ const BACKUP_IN_MEMORY = {
   'blocmarvin-tasks': () => Object.keys(blocTasks).length > 0,
   'schedule-blocks': () => schedBlocks.length > 0,
   'schedule-done': () => Object.keys(schedDone).length > 0,
+  'goals': () => goals.length > 0,
 };
 
 class BackupReadError extends Error {}

@@ -60,6 +60,7 @@
   <symbol id="i-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></symbol>
   <symbol id="i-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
   <symbol id="i-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></symbol>
+  <symbol id="i-metas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21V3.5"/><path d="M5.5 4.5h12.5l-2.5 4.25L18 13H5.5"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 </svg>
 
@@ -96,6 +97,7 @@
     <button type="button" class="nav-item" data-view="finanzas"><svg class="i" aria-hidden="true"><use href="#i-finanzas"/></svg><span>Finanzas</span></button>
     <button type="button" class="nav-item" data-view="bloc-marvin"><svg class="i" aria-hidden="true"><use href="#i-bloc-marvin"/></svg><span>Bloc de Marvin</span></button>
     <button type="button" class="nav-item" data-view="horario"><svg class="i" aria-hidden="true"><use href="#i-horario"/></svg><span>Horario</span></button>
+    <button type="button" class="nav-item" data-view="metas"><svg class="i" aria-hidden="true"><use href="#i-metas"/></svg><span>Metas</span></button>
     <div class="nav-sep" role="separator"></div>
     <button type="button" class="nav-item" data-view="reportes"><svg class="i" aria-hidden="true"><use href="#i-reportes"/></svg><span>Reportes</span></button>
     <button type="button" class="nav-item" data-view="respaldo"><svg class="i" aria-hidden="true"><use href="#i-respaldo"/></svg><span>Respaldo</span></button>
@@ -416,6 +418,20 @@
     </div>
   </div>
 </div>
+<div class="view" id="view-metas">
+  <div class="seg goals-scope" id="goals-scope" role="radiogroup" aria-label="Alcance de las metas">
+    <button type="button" class="seg-btn" role="radio" aria-checked="false" data-goal-scope="day" tabindex="-1">Día</button>
+    <button type="button" class="seg-btn active" role="radio" aria-checked="true" data-goal-scope="week">Semana</button>
+    <button type="button" class="seg-btn" role="radio" aria-checked="false" data-goal-scope="month" tabindex="-1">Mes</button>
+    <button type="button" class="seg-btn" role="radio" aria-checked="false" data-goal-scope="year" tabindex="-1">Año</button>
+  </div>
+  <div class="goals-head">
+    <strong class="goals-summary" id="goals-summary" aria-live="polite"></strong>
+    <button class="btn" id="goal-new-btn"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>Nueva meta</span></button>
+  </div>
+  <div id="goals-list"></div>
+  <div id="goals-done"></div>
+</div>
 <div class="view" id="view-reportes">
   <div class="seg report-period" id="report-period" role="radiogroup" aria-label="Período">
     <button type="button" class="seg-btn" role="radio" aria-checked="false" data-period="semana" tabindex="-1">Semana</button>
@@ -473,7 +489,7 @@
 <div class="view" id="view-respaldo">
   <div class="card">
     <strong class="block-label">Exportar</strong>
-    <div class="sub">Descarga un archivo .json con todos tus datos: hábitos, inglés, finanzas, Bloc de Marvin y horario. Guardalo en un lugar seguro (Drive, mail, compu).</div>
+    <div class="sub">Descarga un archivo .json con todos tus datos: hábitos, inglés, finanzas, Bloc de Marvin, horario y metas. Guardalo en un lugar seguro (Drive, mail, compu).</div>
     <button class="btn" id="backup-export-btn">Exportar todo (JSON)</button>
     <div class="sched-form-msg" id="backup-export-status" role="status" aria-live="polite"></div>
   </div>
@@ -511,7 +527,32 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="modal-overlay" id="goal-overlay"></div>
+<div class="modal glass" id="goal-modal" role="dialog" aria-modal="true" aria-labelledby="goal-modal-title">
+  <div class="modal-header">
+    <strong id="goal-modal-title">Nueva meta</strong>
+    <button class="icon-btn" id="goal-close-btn" aria-label="Cerrar">
+      <svg class="i" aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
+  </div>
+  <div class="modal-body">
+    <input type="text" id="goal-title" aria-label="Título de la meta" placeholder="¿Qué querés lograr?" autocomplete="off" maxlength="140">
+    <div class="seg" id="goal-form-scope" role="radiogroup" aria-label="Alcance">
+      <button type="button" class="seg-btn" role="radio" aria-checked="false" data-goal-form-scope="day">Día</button>
+      <button type="button" class="seg-btn active" role="radio" aria-checked="true" data-goal-form-scope="week">Semana</button>
+      <button type="button" class="seg-btn" role="radio" aria-checked="false" data-goal-form-scope="month">Mes</button>
+      <button type="button" class="seg-btn" role="radio" aria-checked="false" data-goal-form-scope="year">Año</button>
+    </div>
+    <div class="sched-form goal-dates">
+      <label class="sched-field"><span>Inicio</span><input type="date" id="goal-start"></label>
+      <label class="sched-field"><span>Fin</span><input type="date" id="goal-end"></label>
+    </div>
+    <div class="sched-form-msg" id="goal-form-msg" role="alert"></div>
+    <button class="btn" id="goal-save-btn">Agregar meta</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
@@ -525,6 +566,7 @@
 <script src="quick-expense.js"></script>
 <script src="bloc-marvin.js"></script>
 <script src="schedule.js"></script>
+<script src="goals.js"></script>
 <script src="reports.js"></script>
 <script src="backup.js"></script>
 <script src="app.js"></script>
