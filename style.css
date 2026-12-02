@@ -807,6 +807,90 @@ body:not(.authed) .modal, body:not(.authed) .modal-overlay{ display:none; }
 .backup-check input{ width:20px; height:20px; accent-color:var(--label); }
 .backup-confirm-btn{ flex:1; min-height:var(--tap); padding:0 var(--s-3); font-weight:600; font-size:var(--fs-callout); }
 
+/* ---------- Metas ---------- */
+.goals-scope{ margin-bottom:var(--s-4); }
+.goals-head{ display:flex; align-items:center; justify-content:space-between; gap:var(--s-3); margin-bottom:var(--s-4); min-height:var(--tap); }
+.goals-summary{ font-size:var(--fs-headline); letter-spacing:-.2px; font-variant-numeric:tabular-nums; min-width:0; }
+.goals-head .btn{ flex-shrink:0; margin-left:auto; padding:0 var(--s-4); }
+.goals-head .btn .i{ width:18px; height:18px; }
+
+.goal-card{ padding:var(--s-4) var(--s-4) var(--s-2); transition:opacity .3s var(--ease); }
+.goal-head{ display:flex; align-items:flex-start; gap:var(--s-3); }
+.goal-main{ flex:1; min-width:0; padding-top:5px; }
+.goal-title{ font-size:var(--fs-body); font-weight:600; letter-spacing:-.2px; word-break:break-word; }
+/* El "·" vive en el margen izquierdo de "quedan…": si baja de línea, queda fuera y se recorta. */
+.goal-meta{ display:flex; flex-wrap:wrap; margin-top:2px; overflow:hidden; font-size:var(--fs-footnote); color:var(--label-2); font-variant-numeric:tabular-nums; }
+.goal-range{ margin-right:14px; white-space:nowrap; }
+.goal-rem{ position:relative; white-space:nowrap; }
+.goal-rem::before{ content:'·'; position:absolute; left:-14px; width:14px; text-align:center; color:var(--label-2); }
+.goal-overdue{ color:var(--neg); font-weight:500; }
+.goal-actions{ display:flex; flex-shrink:0; margin:-2px -6px 0 0; }
+
+/* Casilla redonda grande: 32px visibles dentro de 44px de toque. */
+.goal-chk{
+  position:relative; flex-shrink:0; width:var(--tap); height:var(--tap); margin:-6px -6px -6px -6px; padding:0;
+  border:none; background:transparent; cursor:pointer; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+}
+.goal-chk::before{
+  content:''; position:absolute; inset:6px; border-radius:50%;
+  border:2px solid var(--label-3); background:transparent;
+  transition:background .2s var(--ease), border-color .2s var(--ease), transform .12s var(--ease);
+}
+.goal-chk:active::before{ transform:scale(.9); }
+.goal-chk.on::before{ background:var(--label); border-color:var(--label); }
+.goal-tick{
+  position:relative; width:18px; height:18px; fill:none; stroke:var(--on-ink); stroke-width:2.5;
+  stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:22; stroke-dashoffset:22;
+}
+.goal-chk.on .goal-tick{ stroke-dashoffset:0; }
+.goal-chk.is-checking::before{ animation:goal-pop .42s var(--ease-sheet); }
+.goal-chk.is-checking .goal-tick{ animation:goal-draw .36s .1s var(--ease) both; }
+@keyframes goal-pop{ 0%{ transform:scale(.8); } 55%{ transform:scale(1.14); } 100%{ transform:scale(1); } }
+@keyframes goal-draw{ from{ stroke-dashoffset:22; } to{ stroke-dashoffset:0; } }
+.goal-card.is-completing .goal-title{ text-decoration:line-through; text-decoration-color:var(--label-3); }
+
+.goal-progress{ display:flex; align-items:center; gap:var(--s-3); margin:var(--s-3) 0 0 calc(32px + var(--s-3)); }
+.goal-progress-label{ font-size:var(--fs-caption); color:var(--label-2); white-space:nowrap; font-variant-numeric:tabular-nums; min-width:64px; text-align:right; }
+
+.goal-steps-toggle, .goals-done-toggle{
+  display:inline-flex; align-items:center; gap:6px; min-height:var(--tap); padding:0 var(--s-2);
+  background:transparent; border:none; color:var(--label-2); font:inherit; font-size:var(--fs-footnote); font-weight:500;
+  cursor:pointer; border-radius:var(--r-control);
+}
+.goal-steps-toggle{ margin-left:calc(32px + var(--s-3) - var(--s-2)); }
+.goal-steps-toggle:hover, .goals-done-toggle:hover{ color:var(--label); }
+.goal-steps-toggle .i, .goals-done-toggle .i{ width:16px; height:16px; transition:transform .2s var(--ease); }
+.goal-steps-toggle.open .i, .goals-done-toggle.open .i{ transform:rotate(90deg); }
+.goals-done-toggle{ font-size:var(--fs-subhead); font-weight:600; margin:var(--s-2) 0 var(--s-2) calc(-1 * var(--s-2)); }
+
+.goal-steps{ margin-left:calc(32px + var(--s-3)); padding-bottom:var(--s-2); }
+.goal-step{ display:flex; align-items:center; gap:var(--s-3); min-height:var(--tap); border-top:1px solid var(--separator); }
+.goal-step .chk{ flex-shrink:0; }
+.goal-step-text{ flex:1; min-width:0; font-size:var(--fs-callout); word-break:break-word; }
+.goal-step.done .goal-step-text{ color:var(--label-2); text-decoration:line-through; }
+.goal-step .icon-btn{ margin-right:-6px; }
+.goal-step-add{ margin-top:var(--s-2); flex-wrap:nowrap; }
+.goal-step-add .btn{ margin-left:0; }
+
+/* Hechas: atenuadas y tachadas. */
+.goal-card.done .goal-main, .goal-card.done .goal-progress, .goal-card.done .goal-steps{ opacity:.5; }
+.goal-card.done .goal-title{ text-decoration:line-through; }
+.goal-all-done{ display:flex; align-items:center; gap:var(--s-2); color:var(--label-2); font-size:var(--fs-subhead); }
+.goal-all-done .i{ width:18px; height:18px; color:var(--label); }
+.goal-empty{ padding:var(--s-2); }
+.goal-dates{ margin:2px 0; }
+.goal-dates input{ min-height:48px; }
+
+/* Toast con "Deshacer": recibe toques solo mientras se ve. */
+.toast.has-action.show{ pointer-events:auto; padding-right:6px; }
+.toast-action{
+  min-height:var(--tap); margin:-10px 0 -10px var(--s-1); padding:0 var(--s-3);
+  background:transparent; border:none; border-left:1px solid color-mix(in srgb, var(--on-ink) 25%, transparent);
+  color:var(--on-ink); font:inherit; font-weight:700; cursor:pointer;
+}
+.toast-action:active{ opacity:.6; }
+
 /* ---------- Accesibilidad ---------- */
 /* Foco visible solo con teclado (no al tocar). */
 :focus-visible{ outline:2px solid var(--label); outline-offset:2px; }

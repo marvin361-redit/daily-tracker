@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daily-tracker-v26';
+const CACHE_NAME = 'daily-tracker-v27';
 const APP_SHELL = [
   './index.html',
   './style.css',
@@ -11,6 +11,7 @@ const APP_SHELL = [
   './quick-expense.js',
   './bloc-marvin.js',
   './schedule.js',
+  './goals.js',
   './reports.js',
   './backup.js',
   './app.js',

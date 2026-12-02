@@ -107,6 +107,9 @@ async function loadData() {
   const rawSchedDone = await safeGet('schedule-done');
   try { schedDone = rawSchedDone ? JSON.parse(rawSchedDone) : {}; } catch (e) { schedDone = {}; }
 
+  const rawGoalsList = await safeGet('goals');
+  try { goals = normalizeGoals(rawGoalsList ? JSON.parse(rawGoalsList) : []); } catch (e) { goals = []; }
+
   const dateInput = document.getElementById('fin-date');
   if (dateInput && !dateInput.value) dateInput.value = fmt(new Date());
   const hoyJump = document.getElementById('hoy-date-jump');
@@ -127,6 +130,7 @@ function render() {
   renderFinanzas();
   renderBlocMarvin();
   renderSchedule();
+  renderGoals();
   renderReportes();
 }
 
@@ -159,7 +163,7 @@ function wireStaticEvents() {
   menuBtn.addEventListener('click', openMenu);
   document.getElementById('close-menu-btn').addEventListener('click', closeMenu);
   navOverlay.addEventListener('click', closeMenu);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeMenu(); closeQuickExpenseModal(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeMenu(); closeQuickExpenseModal(); closeGoalModal(); } });
 
   document.querySelectorAll('.nav-item').forEach(t => {
     t.addEventListener('click', () => {
@@ -174,6 +178,7 @@ function wireStaticEvents() {
       else if (t.dataset.view === 'horario') { renderSchedule(); if (schedTab === 'semana') scrollSchedWeekToToday(); }
       if (t.dataset.view === 'finanzas') renderFinChart();
       if (t.dataset.view === 'reportes') renderReportes();
+      if (t.dataset.view === 'metas') renderGoals();
       if (t.dataset.view === 'mes') scrollMesToToday();
     });
   });
@@ -205,6 +210,7 @@ function wireStaticEvents() {
   document.getElementById('add-task-btn').addEventListener('click', addTask);
   document.getElementById('new-task').addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
   populateSchedFormOptions();
+  wireGoalEvents();
   document.getElementById('sched-save-btn').addEventListener('click', saveSchedBlock);
   document.getElementById('sched-cancel-btn').addEventListener('click', cancelEditSchedBlock);
   document.getElementById('sched-name').addEventListener('keydown', e => { if (e.key === 'Enter') saveSchedBlock(); });
@@ -407,6 +413,7 @@ async function handleSignOut() {
   clearTimeout(blocSaveTimer); clearTimeout(blocIndicatorTimer);
   schedBlocks = []; schedDone = {}; schedDupId = null; schedTab = 'hoy';
   resetSchedForm(); stopSchedClock();
+  resetGoalsState();
   cancelBackupImport();
   ['backup-export-status', 'backup-import-status'].forEach(id => setBackupStatus(id, '', ''));
   if (trendChart) { trendChart.destroy(); trendChart = null; }

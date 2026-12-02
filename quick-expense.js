@@ -65,13 +65,25 @@ function saveQuickExpense() {
   showToast(type === 'income' ? 'Ingreso guardado' : 'Gasto guardado');
 }
 
-function showToast(msg) {
+// opts: { action: 'Deshacer', onAction: fn, duration: ms } para un toast con botón.
+function showToast(msg, opts) {
   const el = document.getElementById('toast');
   if (!el) return;
-  el.innerHTML = icon('check') + '<span>' + esc(msg) + '</span>';
+  const o = opts || {};
+  el.innerHTML = icon('check') + '<span>' + esc(msg) + '</span>' +
+    (o.action ? '<button type="button" class="toast-action">' + esc(o.action) + '</button>' : '');
+  el.classList.toggle('has-action', !!o.action);
   el.classList.add('show');
+  const hide = () => { el.classList.remove('show', 'has-action'); };
+  if (o.action) {
+    el.querySelector('.toast-action').addEventListener('click', () => {
+      clearTimeout(toastTimer);
+      hide();
+      o.onAction();
+    }, { once: true });
+  }
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  toastTimer = setTimeout(hide, o.duration || 1800);
 }
 
 // Atajos: #quick-expense abre como gasto, #quick-income como ingreso.
