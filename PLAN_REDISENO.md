@@ -50,7 +50,7 @@
   claves nuevas en Supabase; solo `streak-ignited-date` en localStorage
   (encendido animado una vez por día). Hitos 7, 30, 100 y 365. La racha
   de Analíticas usa la misma función (`computeStreak`).
-- **Metas** (rama `metas`) — en revisión, esperando OK. Sección nueva en
+- **Metas** (rama `metas`) — HECHA. Sección nueva en
   el menú (ícono bandera). Clave nueva `goals` vía `guardedSave`/`safeGet`
   (cola de reintentos), cargada en `loadData()`, reseteada en
   `handleSignOut()` y en `BACKUP_KEYS`. Cada meta: `{ id, title, scope:
