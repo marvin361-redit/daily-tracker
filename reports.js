@@ -7,7 +7,7 @@ const REPORT_PERIODS = {
   '3meses': { label: 'los últimos 3 meses', bucket: 'week' },
   anio: { label: 'el último año', bucket: 'month' },
 };
-const MONTHS_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+// MONTHS_SHORT viene de goals.js (cargado antes): declararlo dos veces rompía este archivo entero.
 
 let reportPeriod = 'mes';
 let reportCharts = {};
