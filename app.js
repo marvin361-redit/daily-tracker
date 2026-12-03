@@ -1,5 +1,37 @@
 let dataLoadPromise = null;
 
+// ---------- Pantalla de carga (anillo del logo) ----------
+// Se saca apenas hay algo que mostrar: los datos cargados, o el login si no
+// hay sesión. Nunca agrega espera: si la carga termina antes de que el anillo
+// se dibuje, se desvanece igual en ese momento.
+const SPLASH_MAX_MS = 10000; // tope por si algo se cuelga (queda el aviso de "Cargando tus datos…")
+let splashHidden = false;
+
+function hideSplash() {
+  if (splashHidden) return;
+  splashHidden = true;
+  const el = document.getElementById('splash');
+  if (el) {
+    const remove = () => el.remove();
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) remove();
+    el.classList.add('done');
+    el.addEventListener('transitionend', remove, { once: true });
+    setTimeout(remove, 500); // sin transición (movimiento reducido) o si transitionend no llega
+  }
+  if (!document.body.classList.contains('authed')) playAuthRing();
+}
+
+// El anillo del login se dibuja una vez cada vez que aparece el formulario.
+function playAuthRing() {
+  const ring = document.getElementById('auth-ring');
+  if (!ring) return;
+  ring.classList.remove('is-waiting', 'lr-draw');
+  void ring.getBoundingClientRect(); // reiniciar la animación
+  ring.classList.add('lr-draw');
+}
+
+setTimeout(hideSplash, SPLASH_MAX_MS);
+
 async function load() {
   // Mientras carga, las vistas quedan bloqueadas: editar sobre listas todavía
   // vacías podría guardar encima de los datos reales.
@@ -13,12 +45,14 @@ async function load() {
   } catch (e) {
     console.error('Error cargando datos:', e);
     showSyncError('No se pudieron cargar tus datos (revisá tu conexión). Los cambios que hagas ahora podrían no reflejar tu historial real hasta reconectar.');
+    hideSplash();
     return;
   } finally {
     document.body.classList.remove('loading-data');
     blocked.forEach(el => { el.inert = false; });
   }
   render();
+  hideSplash();
   maybeOpenQuickExpenseFromHash();
   maybeOpenViewFromHash();
 }
@@ -429,6 +463,7 @@ async function handleSignOut() {
   if (trendChart) { trendChart.destroy(); trendChart = null; }
   if (finChart) { finChart.destroy(); finChart = null; }
   destroyReportCharts();
+  playAuthRing();
 }
 
 function onAuthed(user) {
@@ -455,18 +490,23 @@ async function bootstrap() {
   supabaseClient = initSupabase();
   if (!supabaseClient) {
     showAuthError('No se pudo conectar con Supabase. Revisá supabase-config.js.');
+    hideSplash();
     return;
   }
 
   const { data: { session } } = await supabaseClient.auth.getSession();
   if (session && session.user) {
     onAuthed(session.user);
+  } else {
+    hideSplash(); // sin sesión: mostrar el login ya
   }
 
   supabaseClient.auth.onAuthStateChange((event, session) => {
     if (event === 'SIGNED_OUT') {
+      const wasAuthed = document.body.classList.contains('authed');
       document.body.classList.remove('authed');
       document.getElementById('logout-btn').style.display = 'none';
+      if (wasAuthed) playAuthRing();
     }
   });
 }

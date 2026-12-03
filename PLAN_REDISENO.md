@@ -81,3 +81,14 @@
   `notifications.js` y `supabase/`. Pasos de despliegue en
   `NOTIFICACIONES_SETUP.md`; la clave VAPID privada y el secreto del cron
   están fuera del repo.
+- **Logo anillo** (rama `logo-anillo`) — EN REVISIÓN. Íconos nuevos
+  (`icon-192/512.png`, `apple-touch-icon.png`, `favicon.png`) y `logo.svg`
+  (pista tenue + arco del 80%, `currentColor`). Manifest con
+  `background_color`/`theme_color` #000000. Anillo inline (clases
+  `logo-ring` / `lr-*`, no confundir con `.ring` de los anillos de
+  progreso) en tres lugares: pantalla de carga (96px, pista en fade + arco
+  dibujado en 1,1 s; si los datos tardan, gira suave; `hideSplash()` en
+  app.js la saca apenas termina la carga o se sabe que va el login, tope
+  10 s), login (56px, se dibuja una vez cada vez que aparece) y encabezado
+  (20px, estático). Solo stroke-dashoffset, transform y opacity; con
+  prefers-reduced-motion, anillo completo sin animación.
