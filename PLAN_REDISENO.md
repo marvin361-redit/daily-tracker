@@ -64,7 +64,7 @@
   desmarcar uno la reabre. Pendientes por fin más cercano; "Hechas (N)"
   plegable, atenuadas y tachadas. Tick con animación (escala + trazo) y
   Deshacer en el toast por 4 s. Código en `goals.js`.
-- **Notificaciones push** (rama `notificaciones`) — EN REVISIÓN. Web Push
+- **Notificaciones push** (rama `notificaciones`) — HECHA. Web Push
   en la PWA (iOS 16.4+ instalada). Sección nueva "Ajustes" en el menú
   (ícono de deslizadores) con la tarjeta Notificaciones: interruptor
   general, uno por tipo con su hora (Hábitos 21:00, Llama 20:00, Gastos
