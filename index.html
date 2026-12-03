@@ -61,6 +61,8 @@
   <symbol id="i-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
   <symbol id="i-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></symbol>
   <symbol id="i-metas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21V3.5"/><path d="M5.5 4.5h12.5l-2.5 4.25L18 13H5.5"/></symbol>
+  <symbol id="i-ajustes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-campana" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 </svg>
 
@@ -101,6 +103,7 @@
     <div class="nav-sep" role="separator"></div>
     <button type="button" class="nav-item" data-view="reportes"><svg class="i" aria-hidden="true"><use href="#i-reportes"/></svg><span>Reportes</span></button>
     <button type="button" class="nav-item" data-view="respaldo"><svg class="i" aria-hidden="true"><use href="#i-respaldo"/></svg><span>Respaldo</span></button>
+    <button type="button" class="nav-item" data-view="ajustes"><svg class="i" aria-hidden="true"><use href="#i-ajustes"/></svg><span>Ajustes</span></button>
   </div>
   <div class="nav-theme">
     <span class="nav-theme-label" id="theme-label">Tema</span>
@@ -489,7 +492,7 @@
 <div class="view" id="view-respaldo">
   <div class="card">
     <strong class="block-label">Exportar</strong>
-    <div class="sub">Descarga un archivo .json con todos tus datos: hábitos, inglés, finanzas, Bloc de Marvin, horario y metas. Guardalo en un lugar seguro (Drive, mail, compu).</div>
+    <div class="sub">Descarga un archivo .json con todos tus datos: hábitos, inglés, finanzas, Bloc de Marvin, horario, metas y preferencias de avisos. Guardalo en un lugar seguro (Drive, mail, compu).</div>
     <button class="btn" id="backup-export-btn">Exportar todo (JSON)</button>
     <div class="sched-form-msg" id="backup-export-status" role="status" aria-live="polite"></div>
   </div>
@@ -501,6 +504,10 @@
     <div class="sched-form-msg" id="backup-import-status" role="status" aria-live="polite"></div>
     <div class="backup-summary" id="backup-summary" style="display:none;"></div>
   </div>
+</div>
+<div class="view" id="view-ajustes">
+  <h3 class="report-section"><svg class="i" aria-hidden="true"><use href="#i-campana"/></svg>Notificaciones</h3>
+  <div class="card notif-card" id="notif-panel"></div>
 </div>
 </div>
 
@@ -569,6 +576,7 @@
 <script src="goals.js"></script>
 <script src="reports.js"></script>
 <script src="backup.js"></script>
+<script src="notifications.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

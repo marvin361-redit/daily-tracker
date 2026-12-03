@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daily-tracker-v28';
+const CACHE_NAME = 'daily-tracker-v29';
 const APP_SHELL = [
   './index.html',
   './style.css',
@@ -14,6 +14,7 @@ const APP_SHELL = [
   './goals.js',
   './reports.js',
   './backup.js',
+  './notifications.js',
   './app.js',
   './supabase-config.js',
   './manifest.json',
@@ -64,4 +65,38 @@ self.addEventListener('fetch', event => {
       return cached || networkFetch;
     })
   );
+});
+
+// ---------- Web Push ----------
+// La Edge Function "send-reminders" manda { title, body, url, tag }.
+// iOS exige mostrar una notificación por cada push recibido.
+self.addEventListener('push', event => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (e) { d = { body: event.data ? event.data.text() : '' }; }
+  const title = d.title || 'Mi Daily Tracker';
+  event.waitUntil(self.registration.showNotification(title, {
+    body: d.body || '',
+    icon: './icon-192.png',
+    badge: './icon-192.png',
+    tag: d.tag || undefined,
+    data: { url: d.url || './' },
+  }));
+});
+
+// Tocar el aviso: si la app ya está abierta, enfocarla y pedirle que vaya a la
+// sección (#quick-expense, #metas, ...); si no, abrirla en esa URL.
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const raw = (event.notification.data && event.notification.data.url) || './';
+  const target = new URL(raw, self.registration.scope).href;
+  event.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const win = wins.find(c => c.url.startsWith(self.registration.scope));
+    if (win) {
+      try { await win.focus(); } catch (e) {}
+      win.postMessage({ type: 'notif-open', url: target });
+      return;
+    }
+    await self.clients.openWindow(target);
+  })());
 });

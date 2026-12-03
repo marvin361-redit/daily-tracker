@@ -64,3 +64,20 @@
   desmarcar uno la reabre. Pendientes por fin más cercano; "Hechas (N)"
   plegable, atenuadas y tachadas. Tick con animación (escala + trazo) y
   Deshacer en el toast por 4 s. Código en `goals.js`.
+- **Notificaciones push** (rama `notificaciones`) — EN REVISIÓN. Web Push
+  en la PWA (iOS 16.4+ instalada). Sección nueva "Ajustes" en el menú
+  (ícono de deslizadores) con la tarjeta Notificaciones: interruptor
+  general, uno por tipo con su hora (Hábitos 21:00, Llama 20:00, Gastos
+  21:30, Metas 08:00, Horario N min antes —apagado por defecto—, Revisión
+  semanal y Respaldo los domingos 19:00/19:05), "Activar notificaciones",
+  "Enviar prueba" y aviso de instalar desde Safari en iOS. Clave nueva
+  `notif-prefs` (`guardedSave`, en `BACKUP_KEYS`, reseteada al cerrar
+  sesión): `{ enabled, tz, types: { id: { on, time } | schedule: { on,
+  lead } } }`. Suscripciones en la tabla `push_subscriptions` (RLS por
+  usuario); al cerrar sesión se borra la del dispositivo. Edge Function
+  `send-reminders` (cron cada 5 min con pg_cron + pg_net, hora
+  America/La_Paz, `notif_log` para no repetir avisos en el día). Los avisos
+  abren la sección con `#hoy`, `#metas`, `#quick-expense`, etc. Código en
+  `notifications.js` y `supabase/`. Pasos de despliegue en
+  `NOTIFICACIONES_SETUP.md`; la clave VAPID privada y el secreto del cron
+  están fuera del repo.
