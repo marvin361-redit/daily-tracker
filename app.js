@@ -20,6 +20,7 @@ async function load() {
   }
   render();
   maybeOpenQuickExpenseFromHash();
+  maybeOpenViewFromHash();
 }
 
 async function loadData() {
@@ -110,6 +111,8 @@ async function loadData() {
   const rawGoalsList = await safeGet('goals');
   try { goals = normalizeGoals(rawGoalsList ? JSON.parse(rawGoalsList) : []); } catch (e) { goals = []; }
 
+  await loadNotifPrefs();
+
   const dateInput = document.getElementById('fin-date');
   if (dateInput && !dateInput.value) dateInput.value = fmt(new Date());
   const hoyJump = document.getElementById('hoy-date-jump');
@@ -132,6 +135,7 @@ function render() {
   renderSchedule();
   renderGoals();
   renderReportes();
+  renderNotifView();
 }
 
 function wireStaticEvents() {
@@ -179,6 +183,7 @@ function wireStaticEvents() {
       if (t.dataset.view === 'finanzas') renderFinChart();
       if (t.dataset.view === 'reportes') renderReportes();
       if (t.dataset.view === 'metas') renderGoals();
+      if (t.dataset.view === 'ajustes') renderNotifView();
       if (t.dataset.view === 'mes') scrollMesToToday();
     });
   });
@@ -211,6 +216,7 @@ function wireStaticEvents() {
   document.getElementById('new-task').addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
   populateSchedFormOptions();
   wireGoalEvents();
+  wireNotifEvents();
   document.getElementById('sched-save-btn').addEventListener('click', saveSchedBlock);
   document.getElementById('sched-cancel-btn').addEventListener('click', cancelEditSchedBlock);
   document.getElementById('sched-name').addEventListener('keydown', e => { if (e.key === 'Enter') saveSchedBlock(); });
@@ -284,6 +290,7 @@ function wireStaticEvents() {
     quickSeg.querySelector('.seg-btn.active').focus();
   });
   window.addEventListener('hashchange', maybeOpenQuickExpenseFromHash);
+  window.addEventListener('hashchange', maybeOpenViewFromHash);
   document.getElementById('quick-expense-amount').addEventListener('keydown', e => { if (e.key === 'Enter') saveQuickExpense(); });
 
   document.body.addEventListener('click', e => {
@@ -391,6 +398,8 @@ async function handleSignUp() {
 }
 
 async function handleSignOut() {
+  // Antes de cerrar la sesión (después RLS ya no deja borrar la suscripción).
+  await detachNotifDevice();
   await supabaseClient.auth.signOut();
   document.body.classList.remove('authed');
   document.getElementById('logout-btn').style.display = 'none';
@@ -414,6 +423,7 @@ async function handleSignOut() {
   schedBlocks = []; schedDone = {}; schedDupId = null; schedTab = 'hoy';
   resetSchedForm(); stopSchedClock();
   resetGoalsState();
+  resetNotifState();
   cancelBackupImport();
   ['backup-export-status', 'backup-import-status'].forEach(id => setBackupStatus(id, '', ''));
   if (trendChart) { trendChart.destroy(); trendChart = null; }

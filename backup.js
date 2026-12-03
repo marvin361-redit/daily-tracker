@@ -28,6 +28,7 @@ const BACKUP_KEYS = [
   { key: 'schedule-blocks', label: 'Bloques del horario' },
   { key: 'schedule-done', label: 'Horario: días con checks' },
   { key: 'goals', label: 'Metas' },
+  { key: 'notif-prefs', label: 'Preferencias de notificaciones' },
 ];
 
 let backupPending = null;
@@ -55,6 +56,7 @@ const BACKUP_IN_MEMORY = {
   'schedule-blocks': () => schedBlocks.length > 0,
   'schedule-done': () => Object.keys(schedDone).length > 0,
   'goals': () => goals.length > 0,
+  'notif-prefs': () => JSON.stringify(notifPrefs) !== JSON.stringify(defaultNotifPrefs()),
 };
 
 class BackupReadError extends Error {}
@@ -165,6 +167,7 @@ function describeBackupValue(key, raw) {
   if (key === 'blocmarvin-tasks' && v && typeof v === 'object') {
     return String(Object.values(v).reduce((n, arr) => n + (Array.isArray(arr) ? arr.length : 0), 0));
   }
+  if (key === 'notif-prefs' && v && typeof v === 'object') return v.enabled ? 'Activadas' : 'Apagadas';
   if (Array.isArray(v)) return String(v.length);
   if (v && typeof v === 'object') return String(Object.keys(v).length);
   return String(v);
