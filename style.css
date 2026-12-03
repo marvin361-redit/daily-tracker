@@ -1007,6 +1007,7 @@ input.notif-time{ width:150px; }
 .topbar-title h1{ display:inline-flex; align-items:center; gap:var(--s-2); max-width:100%; }
 .topbar-title h1 span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .lr-mark{ width:20px; height:20px; }
+body:not(.authed) #today-label{ display:none; } /* "Cargando..." no va en el login */
 
 @media (prefers-reduced-motion: reduce){
   .logo-ring, .logo-ring *{ animation:none !important; }

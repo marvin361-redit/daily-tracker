@@ -1,22 +1,41 @@
 let dataLoadPromise = null;
 
 // ---------- Pantalla de carga (anillo del logo) ----------
-// Se saca apenas hay algo que mostrar: los datos cargados, o el login si no
-// hay sesión. Nunca agrega espera: si la carga termina antes de que el anillo
-// se dibuje, se desvanece igual en ese momento.
+// Se saca cuando hay algo que mostrar (los datos cargados, o el login si no
+// hay sesión), pero no antes de que el arco termine de dibujarse (~1,2 s desde
+// que aparece). Si los datos tardan más, se va apenas llegan. Con movimiento
+// reducido no hay dibujo, así que tampoco hay espera.
 const SPLASH_MAX_MS = 10000; // tope por si algo se cuelga (queda el aviso de "Cargando tus datos…")
 let splashHidden = false;
+
+function prefersReducedMotion() {
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+// Milisegundos que le faltan al arco de la pantalla de carga para terminar de dibujarse.
+function splashDrawRemaining() {
+  const arc = document.querySelector('#splash .lr-arc');
+  if (!arc || prefersReducedMotion() || !arc.getAnimations) return 0;
+  const draw = arc.getAnimations().find(a => a.animationName === 'lr-draw');
+  if (!draw) return 0;
+  const t = draw.effect.getComputedTiming();
+  return Math.max(0, (t.endTime || 0) - (t.localTime || 0));
+}
 
 function hideSplash() {
   if (splashHidden) return;
   splashHidden = true;
+  setTimeout(fadeOutSplash, splashDrawRemaining());
+}
+
+function fadeOutSplash() {
   const el = document.getElementById('splash');
   if (el) {
     const remove = () => el.remove();
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) remove();
+    if (prefersReducedMotion()) remove();
     el.classList.add('done');
     el.addEventListener('transitionend', remove, { once: true });
-    setTimeout(remove, 500); // sin transición (movimiento reducido) o si transitionend no llega
+    setTimeout(remove, 500); // por si transitionend no llega
   }
   if (!document.body.classList.contains('authed')) playAuthRing();
 }
