@@ -1,8 +1,10 @@
 # Notificaciones push: puesta en marcha en Supabase
 
-Supabase CLI no está instalado en esta compu, así que el servidor no se
-desplegó. Estos son los pasos, en orden, desde el panel de Supabase
-(proyecto `skcfxkloayjxxpqxqmlq`).
+**Estado (3 dic 2026): desplegado con `npx supabase` (CLI 3.5.0).** Ya están
+hechos los pasos 1 a 6: tablas, extensiones, secretos, función, Vault y
+cron. Falta solo el paso 7: probar en el iPhone. Los pasos siguen acá por si
+hay que rehacer algo a mano desde el panel (proyecto `skcfxkloayjxxpqxqmlq`).
+Al desplegar, `VAPID_SUBJECT` quedó como `https://skcfxkloayjxxpqxqmlq.supabase.co`.
 
 Los valores secretos **no están en el repo**. Están en este archivo, fuera
 del repo:
