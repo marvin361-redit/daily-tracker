@@ -971,3 +971,45 @@ input.notif-time{ width:150px; }
   .notif-list .notif-time{ order:3; margin-left:0; }
   .notif-list .switch{ order:2; }
 }
+
+/* ---------- Anillo del logo (logo.svg inline) ----------
+   viewBox recortado al anillo: r 118 + medio trazo de 44 = 140.
+   Circunferencia 2π·118 = 741.42; el arco del logo es el 80% = 593.14.
+   Solo se animan stroke-dashoffset, transform y opacity. */
+.logo-ring{ display:block; color:var(--label); flex:none; }
+.logo-ring circle{ fill:none; stroke:currentColor; stroke-width:44; }
+.lr-track{ stroke-opacity:.18; }
+.lr-arc{
+  stroke-linecap:round; stroke-dasharray:593.14 741.42; stroke-dashoffset:0;
+  transform:rotate(-90deg); transform-origin:140px 140px; /* arranca arriba y va en sentido horario, como el logo */
+}
+.lr-draw .lr-track{ animation:lr-fade .35s var(--ease) both; }
+.lr-draw .lr-arc{ animation:lr-arc-in .12s linear both, lr-draw 1.1s cubic-bezier(.65,0,.35,1) .1s both; }
+/* Si los datos tardan: después de dibujarse, empieza a girar acelerando
+   suave (la primera vuelta termina a la misma velocidad que las siguientes). */
+.lr-wait{ animation:lr-spin-in 2.4s cubic-bezier(.42,0,1,1) 1.2s, lr-spin 1.4s linear 3.6s infinite; }
+.lr-draw.is-waiting .lr-track, .lr-draw.is-waiting .lr-arc{ animation-play-state:paused; }
+
+@keyframes lr-fade{ from{ opacity:0; } to{ opacity:1; } }
+@keyframes lr-arc-in{ from{ opacity:0; } to{ opacity:1; } }
+@keyframes lr-draw{ from{ stroke-dashoffset:593.14; } to{ stroke-dashoffset:0; } }
+@keyframes lr-spin-in{ from{ transform:rotate(0deg); } to{ transform:rotate(360deg); } }
+@keyframes lr-spin{ from{ transform:rotate(0deg); } to{ transform:rotate(360deg); } }
+
+.splash{
+  position:fixed; inset:0; z-index:3000; display:flex; align-items:center; justify-content:center;
+  background:var(--bg); transition:opacity .35s var(--ease);
+}
+.splash .logo-ring{ width:96px; height:96px; }
+.splash.done{ opacity:0; pointer-events:none; }
+
+.lr-auth{ width:56px; height:56px; margin:var(--s-2) auto var(--s-5); }
+.topbar-title h1{ display:inline-flex; align-items:center; gap:var(--s-2); max-width:100%; }
+.topbar-title h1 span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lr-mark{ width:20px; height:20px; }
+body:not(.authed) #today-label{ display:none; } /* "Cargando..." no va en el login */
+
+@media (prefers-reduced-motion: reduce){
+  .logo-ring, .logo-ring *{ animation:none !important; }
+  .splash{ transition:none; }
+}

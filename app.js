@@ -1,5 +1,56 @@
 let dataLoadPromise = null;
 
+// ---------- Pantalla de carga (anillo del logo) ----------
+// Se saca cuando hay algo que mostrar (los datos cargados, o el login si no
+// hay sesión), pero no antes de que el arco termine de dibujarse (~1,2 s desde
+// que aparece). Si los datos tardan más, se va apenas llegan. Con movimiento
+// reducido no hay dibujo, así que tampoco hay espera.
+const SPLASH_MAX_MS = 10000; // tope por si algo se cuelga (queda el aviso de "Cargando tus datos…")
+let splashHidden = false;
+
+function prefersReducedMotion() {
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+// Milisegundos que le faltan al arco de la pantalla de carga para terminar de dibujarse.
+function splashDrawRemaining() {
+  const arc = document.querySelector('#splash .lr-arc');
+  if (!arc || prefersReducedMotion() || !arc.getAnimations) return 0;
+  const draw = arc.getAnimations().find(a => a.animationName === 'lr-draw');
+  if (!draw) return 0;
+  const t = draw.effect.getComputedTiming();
+  return Math.max(0, (t.endTime || 0) - (t.localTime || 0));
+}
+
+function hideSplash() {
+  if (splashHidden) return;
+  splashHidden = true;
+  setTimeout(fadeOutSplash, splashDrawRemaining());
+}
+
+function fadeOutSplash() {
+  const el = document.getElementById('splash');
+  if (el) {
+    const remove = () => el.remove();
+    if (prefersReducedMotion()) remove();
+    el.classList.add('done');
+    el.addEventListener('transitionend', remove, { once: true });
+    setTimeout(remove, 500); // por si transitionend no llega
+  }
+  if (!document.body.classList.contains('authed')) playAuthRing();
+}
+
+// El anillo del login se dibuja una vez cada vez que aparece el formulario.
+function playAuthRing() {
+  const ring = document.getElementById('auth-ring');
+  if (!ring) return;
+  ring.classList.remove('is-waiting', 'lr-draw');
+  void ring.getBoundingClientRect(); // reiniciar la animación
+  ring.classList.add('lr-draw');
+}
+
+setTimeout(hideSplash, SPLASH_MAX_MS);
+
 async function load() {
   // Mientras carga, las vistas quedan bloqueadas: editar sobre listas todavía
   // vacías podría guardar encima de los datos reales.
@@ -13,12 +64,14 @@ async function load() {
   } catch (e) {
     console.error('Error cargando datos:', e);
     showSyncError('No se pudieron cargar tus datos (revisá tu conexión). Los cambios que hagas ahora podrían no reflejar tu historial real hasta reconectar.');
+    hideSplash();
     return;
   } finally {
     document.body.classList.remove('loading-data');
     blocked.forEach(el => { el.inert = false; });
   }
   render();
+  hideSplash();
   maybeOpenQuickExpenseFromHash();
   maybeOpenViewFromHash();
 }
@@ -429,6 +482,7 @@ async function handleSignOut() {
   if (trendChart) { trendChart.destroy(); trendChart = null; }
   if (finChart) { finChart.destroy(); finChart = null; }
   destroyReportCharts();
+  playAuthRing();
 }
 
 function onAuthed(user) {
@@ -455,18 +509,23 @@ async function bootstrap() {
   supabaseClient = initSupabase();
   if (!supabaseClient) {
     showAuthError('No se pudo conectar con Supabase. Revisá supabase-config.js.');
+    hideSplash();
     return;
   }
 
   const { data: { session } } = await supabaseClient.auth.getSession();
   if (session && session.user) {
     onAuthed(session.user);
+  } else {
+    hideSplash(); // sin sesión: mostrar el login ya
   }
 
   supabaseClient.auth.onAuthStateChange((event, session) => {
     if (event === 'SIGNED_OUT') {
+      const wasAuthed = document.body.classList.contains('authed');
       document.body.classList.remove('authed');
       document.getElementById('logout-btn').style.display = 'none';
+      if (wasAuthed) playAuthRing();
     }
   });
 }
